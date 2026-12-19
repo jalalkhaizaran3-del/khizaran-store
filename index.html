@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#082f63">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="khz-store-layout" content="maxmate-v3-structural">
+<meta name="khz-store-layout" content="maxmate-v4-reference">
 <title>متجر — الخيزران</title>
 <style>
 :root {
@@ -1189,6 +1189,57 @@ body{padding-bottom:0!important;background:#fff}
  .cat-title{font-size:20px}
 }
 
+
+/* ===== Reference build v4: white header, wide banner, black bar, circular categories, horizontal cards ===== */
+.store-header{background:#fff}
+.wide-banner{background:linear-gradient(120deg,#082f63 0%,#0b4ea2 55%,#c9971c 130%);color:#fff}
+.wide-banner-in{min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:26px 14px;position:relative;overflow:hidden}
+.wide-banner-in::after{content:"🛍️";position:absolute;left:18px;bottom:-18px;font-size:110px;opacity:.16}
+.wide-banner small{color:#f2c14e;font-weight:900;font-size:13px}
+.wide-banner h2{margin:0;font-size:30px;font-weight:900;line-height:1.3;max-width:78%}
+.wide-banner p{margin:0;font-size:14px;color:#dbe7f5}
+.black-bar{background:#111;color:#fff;border-bottom:3px solid #f2c14e;position:sticky;top:0;z-index:30}
+.black-bar-in{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none}
+.black-bar-in::-webkit-scrollbar{display:none}
+.black-bar .main-nav-btn{color:#fff;padding:12px 16px}
+.black-bar .main-nav-btn.active,.black-bar .main-nav-btn:hover{background:#262626;box-shadow:inset 0 -4px 0 #f2c14e}
+.black-bar-note{margin-inline-start:auto;display:flex;align-items:center;padding:0 14px;font-size:12.5px;font-weight:800;color:#f2c14e;white-space:nowrap}
+.cats-section{background:#fff;padding:18px 0 6px}
+.cats-section h2{margin:0 0 12px;font-size:19px;font-weight:900;color:#10233f}
+.cats.cats-circles{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none;background:transparent;border:0;margin:0}
+.cats.cats-circles::-webkit-scrollbar{display:none}
+.cats.cats-circles button{flex:0 0 auto;width:84px;background:transparent;border:0;box-shadow:none;color:#10233f;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;font-weight:800}
+.cats.cats-circles .cat-circle{width:72px;height:72px;border-radius:50%;background:#eaf2fc;border:2px solid #dbe7f5;display:grid;place-items:center;font-size:26px;font-weight:900;color:#082f63;transition:.15s}
+.cats.cats-circles button:hover .cat-circle{border-color:#f2c14e;transform:translateY(-2px)}
+.cats.cats-circles button[aria-pressed="true"]{background:transparent;box-shadow:none;color:#082f63}
+.cats.cats-circles button[aria-pressed="true"] .cat-circle{background:#082f63;color:#f2c14e;border-color:#f2c14e}
+.cats.cats-circles .cat-label{max-width:84px;text-align:center;line-height:1.35}
+.cats.cats-circles small{background:#eef3f8;color:#64748b;border-radius:999px;padding:0 7px;font-size:11px}
+/* horizontal product cards: text right, image left (RTL) */
+.grid{grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.grid.two-col{grid-template-columns:1fr}
+@media(min-width:900px){.grid.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 38%;grid-template-areas:"info ph" "action ph";align-items:stretch;border-radius:10px}
+.item .ph{grid-area:ph;aspect-ratio:auto;min-height:168px;border-inline-start:1px solid #eef2f7;border-bottom:0}
+.item .info{grid-area:info;text-align:start;padding:14px 14px 4px}
+.item .info b{font-size:15px;min-height:0}
+.item .info small{text-align:start}
+.item .price-wrap{align-items:flex-start}
+.item .action-area{grid-area:action;padding:10px 14px 14px;display:flex;gap:8px;align-items:stretch}
+.item .action-area .add,.item .action-area .qty{flex:1}
+.more-btn{flex:0 0 auto;background:#fff;border:2px solid #082f63;color:#082f63;border-radius:5px;padding:0 16px;font-size:13px;font-weight:900;cursor:pointer}
+.more-btn:hover{background:#eaf2fc}
+@media(max-width:760px){
+ .wide-banner-in{min-height:124px;padding:20px 12px}
+ .wide-banner h2{font-size:23px;max-width:88%}
+ .cats.cats-circles{gap:12px}
+ .cats.cats-circles button{width:74px}
+ .cats.cats-circles .cat-circle{width:64px;height:64px;font-size:23px}
+ .item{grid-template-columns:minmax(0,1fr) 40%}
+ .item .ph{min-height:148px}
+}
+
 </style>
 </head>
 <body>
@@ -1225,14 +1276,23 @@ body{padding-bottom:0!important;background:#fff}
     </div>
   </div>
 </header>
-<nav class="main-nav" aria-label="أقسام المتجر">
-  <div class="wrap main-nav-in">
+<section class="wide-banner" aria-label="بانر المتجر"><div class="wrap wide-banner-in">
+  <small>متجر الخيزران الإلكتروني</small>
+  <h2>تسوق من <span id="bannerShopName">متجر المحل</span></h2>
+  <p>اطلب عبر واتساب، والاستلام من المحل.</p>
+</div></section>
+<nav class="black-bar" aria-label="تنقل المتجر">
+  <div class="wrap black-bar-in">
     <button type="button" class="main-nav-btn active" id="navHome">🏠 الرئيسية</button>
-    <div class="cats" id="cats" role="group" aria-label="التصنيفات"></div>
     <button type="button" class="main-nav-btn" id="navCats">🗂️ كل الأقسام</button>
     <button type="button" class="main-nav-btn" id="navFavs">❤️ المفضلة <span class="badge-dot" id="favBadge">0</span></button>
+    <span class="black-bar-note">الاستلام من المحل</span>
   </div>
 </nav>
+<section class="cats-section"><div class="wrap">
+  <h2>تسوق حسب الفئة</h2>
+  <div class="cats cats-circles" id="cats" role="group" aria-label="التصنيفات"></div>
+</div></section>
 
 <div class="wrap">
   <div class="breadcrumb"><span>🏠 الرئيسية</span><span>›</span><b id="crumbCat">جميع المنتجات</b></div>
@@ -1872,8 +1932,8 @@ function buildCategories(){
   store.products.forEach(p => { if (p.c) counts[p.c] = (counts[p.c] || 0) + 1; });
   const cats = Object.keys(counts);
 
-  $('cats').innerHTML = cats.length ? [`<button type="button" data-c="" aria-pressed="true">الكل <small>${store.products.length}</small></button>`]
-    .concat(cats.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="false">${esc(c)} <small>${counts[c]}</small></button>`)).join('') : '';
+  $('cats').innerHTML = cats.length ? [`<button type="button" data-c="" aria-pressed="true"><span class="cat-circle">🛍️</span><span class="cat-label">الكل</span><small>${store.products.length}</small></button>`]
+    .concat(cats.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="false"><span class="cat-circle">${esc(c.trim().charAt(0) || '🛍️')}</span><span class="cat-label">${esc(c)}</span><small>${counts[c]}</small></button>`)).join('') : '';
 
   $('catModalList').innerHTML = `<button type="button" class="cat-box-btn active" data-c=""><span>جميع المنتجات</span><small>${store.products.length}</small></button>` +
     cats.map(c => `<button type="button" class="cat-box-btn" data-c="${esc(c)}"><span>${esc(c)}</span><small>${counts[c]}</small></button>`).join('');
@@ -1952,6 +2012,7 @@ function render(){
       </div>
       <div class="action-area">
         ${q ? `<div class="qty"><button type="button" data-dec="${esc(p.id)}" aria-label="إنقاص">−</button><span>${q}</span><button type="button" data-inc="${esc(p.id)}" aria-label="زيادة">＋</button></div>` : `<button type="button" class="add" data-inc="${esc(p.id)}" ${out ? 'disabled' : ''}><span>＋</span> أضف</button>`}
+        <button type="button" class="more-btn" data-qv="${esc(p.id)}">المزيد</button>
       </div>
     </article>`;
   }).join('');
@@ -3099,6 +3160,6 @@ function openPriceList(){
 load();
 })();
 </script>
-<script>setInterval(function(){var a=document.getElementById("shopName"),b=document.getElementById("footShopName");if(a&&b&&a.textContent&&a.textContent!=="…")b.textContent=a.textContent;var c=document.getElementById("footShopName2");if(c)c.textContent=a.textContent;},800);</script>
+<script>setInterval(function(){var a=document.getElementById("shopName"),b=document.getElementById("footShopName");if(a&&b&&a.textContent&&a.textContent!=="…")b.textContent=a.textContent;var c=document.getElementById("footShopName2");if(c)c.textContent=a.textContent;var d=document.getElementById("bannerShopName");if(d)d.textContent=a.textContent;},800);</script>
 </body>
 </html>
