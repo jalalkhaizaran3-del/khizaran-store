@@ -1366,12 +1366,31 @@ function applyDeliveryPolicy(){
 }
 async function fetchGatewayImage(id){
   const e = EDITS[String(id)];
-  const url = GATEWAY + '/image?code=' + encodeURIComponent(code) + '&id=' + encodeURIComponent(id) + (e && e.img ? '&hd=1&v=' + encodeURIComponent(e.img) : '');
-  const r = await fetch(url, {cache: 'no-store'});
-  if (!r.ok) return null;
-  const d = await r.json().catch(() => null);
-  if (typeof d === 'string') return d;
-  if (d && typeof d === 'object') return d.image || d.data || d.url || null;
+  const base = GATEWAY + '/image?code=' + encodeURIComponent(code) + '&id=' + encodeURIComponent(id);
+  const urls = e && e.img
+    ? [base + '&hd=1&v=' + encodeURIComponent(String(e.img).slice(0, 32)), base]
+    : [base];
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, {cache: 'no-store'});
+      if (!r.ok) continue;
+      const d = await r.json().catch(() => null);
+      const image = typeof d === 'string' ? d :
+        (d && typeof d === 'object' ? (d.image || d.data || d.url || null) : null);
+      if (isImgSrc(image)) return image;
+    } catch (_) {}
+  }
+  // Last resort: the app thumbnail remains publicly readable.
+  try {
+    const r = await fetch(DB + '/stores_img/' + encodeURIComponent(code) + '/' +
+      encodeURIComponent(id) + '.json', {cache: 'no-store'});
+    if (r.ok) {
+      const d = await r.json().catch(() => null);
+      const image = typeof d === 'string' ? d :
+        (d && typeof d === 'object' ? (d.image || d.data || d.url || d.src || null) : null);
+      if (isImgSrc(image)) return image;
+    }
+  } catch (_) {}
   return null;
 }
 
@@ -2708,6 +2727,18 @@ function compress(file){
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, c.width, c.height);
       let q = 0.86, out = c.toDataURL('image/jpeg', q);
       while (out.length > 420000 && q > 0.5) { q -= 0.08; out = c.toDataURL('image/jpeg', q); }
+      while (out.length > 420000 && c.width > 320 && c.height > 320) {
+        const smaller = document.createElement('canvas');
+        smaller.width = Math.max(320, Math.round(c.width * 0.85));
+        smaller.height = Math.max(320, Math.round(c.height * 0.85));
+        const sx = smaller.getContext('2d');
+        sx.fillStyle = '#fff'; sx.fillRect(0, 0, smaller.width, smaller.height);
+        sx.imageSmoothingQuality = 'high';
+        sx.drawImage(c, 0, 0, smaller.width, smaller.height);
+        c.width = smaller.width; c.height = smaller.height;
+        x.drawImage(smaller, 0, 0);
+        out = c.toDataURL('image/jpeg', q);
+      }
       res({data: out, w: c.width, h: c.height});
     }; img.src = fr.result; };
     fr.readAsDataURL(file);
