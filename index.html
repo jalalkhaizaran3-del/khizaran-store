@@ -1316,6 +1316,14 @@ body.vit #vitAd{display:block!important;max-width:720px;margin:0 auto;padding:10
 .v-card em{font-style:normal;font-size:17px;font-weight:900;color:#f0d590}.v-card small{color:#e08a7a}
 #vitShelves .v-all,#vitTop .v-all{display:block;width:100%;margin:16px 0;border:1px dashed #d9b56a;color:#f0d590;border-radius:30px;padding:11px;font-weight:700}
 </style>
+<style>
+html.khz-loading,html.khz-loading body{background:#0c0a08!important}
+html.khz-loading body>*{visibility:hidden!important}
+html.khz-loading body::before{content:"";position:fixed;top:42%;left:calc(50% - 22px);width:38px;height:38px;border-radius:50%;border:3px solid rgba(214,178,94,.25);border-top-color:#d6b25e;animation:khzspin .8s linear infinite;z-index:99999}
+html.khz-loading body::after{content:"جارٍ تحميل المتجر…";position:fixed;top:calc(42% + 62px);left:0;right:0;text-align:center;color:#e9d7a5;font:600 16px system-ui,sans-serif;z-index:99999}
+@keyframes khzspin{to{transform:rotate(360deg)}}
+</style>
+<script>if(/[?&]s=[A-Za-z0-9]/.test(location.search)||location.hash.length>1){document.documentElement.classList.add('khz-loading');var khzTc=document.querySelector('meta[name="theme-color"]');if(khzTc)khzTc.content='#0c0a08';}</script>
 </head>
 <body>
 
@@ -3352,5 +3360,6 @@ load();
 })();
 </script>
 <script>setInterval(function(){var a=document.getElementById("shopName"),b=document.getElementById("footShopName");if(a&&b&&a.textContent&&a.textContent!=="…")b.textContent=a.textContent;var c=document.getElementById("footShopName2");if(c)c.textContent=a.textContent;var d=document.getElementById("bannerShopName");if(d)d.textContent=a.textContent;},800);</script>
+<script>(function(){var h=document.documentElement;if(!h.classList.contains('khz-loading'))return;var t0=Date.now(),t=setInterval(function(){var s=document.getElementById('state'),msg=s?s.textContent:'';if(document.body.classList.contains('vit')||(msg&&msg.indexOf('جارٍ تحميل')!==0)||Date.now()-t0>25000){h.classList.remove('khz-loading');clearInterval(t)}},80)})();</script>
 </body>
 </html>
