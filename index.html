@@ -1282,6 +1282,7 @@ body.vit .store-footer{background:#0c0b09!important;border-top:1px solid #38322a
 body.vit .store-footer h3,body.vit .store-footer p,body.vit .footer-bottom{color:#cfc7b4}
 body.vit #vitMade{display:block;text-align:center;padding:18px 12px 90px;font-size:18px;font-weight:900;line-height:1.9;color:#f0d590;text-decoration:none}
 body.vit.vit-home #list,body.vit.vit-home #controlsBar,body.vit.vit-home .cat-title{display:none!important}
+body.vit #vitAd{display:block!important;max-width:720px;margin:0 auto;padding:10px 14px 0}#vitAd img{display:none;width:100%;height:auto;border-radius:16px}#vitAd img.on{display:block}
 #vitTop,#vitShelves{color:#f6f1e6;max-width:980px;margin:0 auto;padding:0 14px}
 #vitTop button,#vitShelves button{font-family:inherit;background:none;border:0;color:inherit;padding:0;cursor:pointer}
 .v-row,.v-secs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:6px 0}
@@ -2071,6 +2072,12 @@ function vGo(c){
 }
 function vHost(){
   if ($('vitTop')) return;
+  /* إعلان تطبيق الخيزران: إجباري بكل المتاجر، وما في خيار لصاحب المحل لإزالته */
+  const ad = document.createElement('a'); ad.id = 'vitAd'; ad.href = location.pathname;
+  ad.innerHTML = [1, 2, 3].map(n => '<img src="khizaran-ad-' + n + '.jpg?v=1" width="1080" height="540"' + (n === 1 ? ' class="on"' : '') + ' alt="الخيزران للمحاسبة، للتواصل 0981250022، اضغط لتحميل التطبيق">').join('');
+  document.querySelector('.store-header').before(ad);
+  let adAt = 0;
+  setInterval(() => { const im = ad.querySelectorAll('img'); adAt = (adAt + 1) % im.length; im.forEach((x, k) => x.classList.toggle('on', k === adAt)); }, 3000);
   const top = document.createElement('div'); top.id = 'vitTop';
   const header = document.querySelector('.store-header'); header.after(top);
   const shelves = document.createElement('div'); shelves.id = 'vitShelves'; $('list').before(shelves);
