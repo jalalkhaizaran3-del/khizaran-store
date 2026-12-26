@@ -1297,6 +1297,11 @@ body.vit #vitAd{display:block!important;max-width:720px;margin:0 auto;padding:10
 .v-slide .ph{height:170px;display:flex;justify-content:center;align-items:center;margin:8px 0;position:relative;overflow:hidden}
 .v-slide .ph img{max-width:100%;max-height:170px;border-radius:12px;object-fit:contain}
 .v-slide strong{display:block;font-size:13px;min-height:22px}.v-slide em{display:block;font-style:normal;font-size:19px;font-weight:900;color:#5a4210}
+.v-pick{display:block;width:100%;margin:8px 0;padding:12px;border:1px dashed #d9b56a;border-radius:12px;background:#d9b56a1f;color:#e9d7a5;font:inherit;font-weight:800;cursor:pointer}
+.vp-row{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid #8884;border-radius:12px;margin-bottom:6px;cursor:pointer}.vp-row.on{border-color:#d9b56a;background:#d9b56a2e}
+.vp-row .ph{width:52px;height:52px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px}.vp-row .ph img{max-width:100%;max-height:100%}.vp-row .v-nopic{font-size:10px;color:#5a4210;border-radius:8px}
+.vp-row span{flex:1;min-width:0;font-size:13px;font-weight:700}.vp-row>b{width:28px;height:28px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#d9b56a;color:#17130b}
+.qty .qn,.line-actions .qn{width:100%;min-width:0;box-sizing:border-box;border:1px solid #d9b56a88;border-radius:8px;background:#fff;color:#17130b;text-align:center;font:900 16px inherit;font-family:inherit;padding:3px 0}.line-actions .qn{width:62px;font-size:16px}
 .v-dots{display:flex;gap:5px;justify-content:center;margin-top:6px}.v-dots i{width:16px;height:3px;background:#0003;border-radius:3px}.v-dots i.on{background:#17130b}
 .v-q{font-size:27px;font-weight:900;margin:18px 0 6px}.v-q em{font-style:normal;color:#f0d590}
 #vitTop .v-secs button{flex:0 0 auto;border:1px solid #4a4338;border-radius:22px;padding:8px 15px;font-size:13px;font-weight:700}
@@ -2073,6 +2078,53 @@ function vNewest(){
   const pick = [...phones.slice(0, 2), ...goods.slice(0, 3)];
   return pick.concat(rev.filter(p => !pick.includes(p))).slice(0, 5);
 }
+/* اختيارات صاحب المحل: سجل صغير لكل متجر ضمن تعديلاته (~new~ لـ«وصلنا جديد»، ~top~ للصور اللي فوق)، o = أرقام المواد مفصولة بفاصلة */
+const vPickCfg = {'~new~': {max: 5, title: 'صور «وصلنا جديد»'}, '~top~': {max: 8, title: 'الصور اللي فوق'}};
+function vPicked(key){
+  const e = EDITS[key];
+  if (!e || typeof e.o !== 'string') return [];
+  return e.o.split(',').map(id => store.products.find(p => String(p.id) === id)).filter(p => p && p.s !== 0).slice(0, vPickCfg[key].max);
+}
+function openPicker(key){
+  const cfg = vPickCfg[key];
+  let sel = vPicked(key).map(p => String(p.id));
+  const el = sheet('admSheet', '<div class="panel-header"><h2>⭐ ' + cfg.title + '</h2><button type="button" class="close-btn" data-x>✕</button></div>'
+    + '<p class="adm-note">اضغط على المادة لتختارها، واضغط مرة تانية لتشيلها. لحد ' + cfg.max + ' مواد، وبتطلع بنفس ترتيب اختيارك.</p>'
+    + '<input id="vpQ" class="adm-in" type="search" placeholder="دوّر على مادة…">'
+    + '<div id="vpList" style="max-height:44vh;overflow:auto;margin:8px 0"></div><div id="admErr" class="adm-err"></div>'
+    + '<button type="button" class="adm-btn" id="vpSave" style="margin-bottom:8px"></button>'
+    + '<button type="button" class="adm-btn2" id="vpAuto" style="width:100%">↩ رجّعها تختار لحالها</button>');
+  const draw = () => {
+    const q = $('vpQ').value.trim().toLowerCase(), all = [...store.products].reverse();
+    const chosen = sel.map(id => all.find(p => String(p.id) === id)).filter(Boolean);
+    const rest = all.filter(p => p.s !== 0 && !sel.includes(String(p.id)) && (!q || String(p.n || '').toLowerCase().includes(q))).sort((a, b) => (b.i ? 1 : 0) - (a.i ? 1 : 0)).slice(0, 40);
+    $('vpList').innerHTML = chosen.concat(rest).map(p => { const n = sel.indexOf(String(p.id)) + 1; return '<div class="vp-row' + (n ? ' on' : '') + '" data-vp="' + esc(p.id) + '">' + vPic(p) + '<span><bdi>' + esc(p.n) + '</bdi><br><small>' + esc(money(p.p)) + '</small></span><b>' + (n || '+') + '</b></div>'; }).join('');
+    $('vpSave').textContent = '💾 احفظ (' + sel.length + ' من ' + cfg.max + ')';
+    $('vpSave').disabled = !sel.length;
+    lazyImages();
+  };
+  const store_ = async value => {
+    $('admErr').textContent = ''; $('vpSave').disabled = true; $('vpAuto').disabled = true;
+    try {
+      await saveEdit(key, value ? {o: value} : null);
+      if (value) EDITS[key] = {o: value}; else delete EDITS[key];
+      el.classList.remove('on'); V.slide = 0; render(); showToast(value ? '✅ انحفظت، وصارت تظهر للزبائن' : '↩ رجعت تختار لحالها');
+    } catch (e) { $('admErr').textContent = e.message; $('vpSave').disabled = !sel.length; $('vpAuto').disabled = false; }
+  };
+  el.querySelector('[data-x]').onclick = () => el.classList.remove('on');
+  $('vpQ').oninput = draw;
+  $('vpList').onclick = e => {
+    const row = e.target.closest('[data-vp]'); if (!row) return;
+    const id = row.dataset.vp;
+    if (sel.includes(id)) sel = sel.filter(x => x !== id);
+    else if (sel.length >= cfg.max) return showToast('وصلت للحد: ' + cfg.max + '. شيل وحدة لتضيف غيرها.');
+    else sel.push(id);
+    draw();
+  };
+  $('vpSave').onclick = () => store_(sel.join(','));
+  $('vpAuto').onclick = () => store_(null);
+  draw();
+}
 function vGo(c){
   const b = [...$('cats').children].find(x => x.dataset.c === c);
   if (b) b.click();
@@ -2094,6 +2146,8 @@ function vHost(){
   document.querySelector('.store-footer').after(made);
   top.addEventListener('click', e => {
     const s = e.target.closest('[data-vsec]'), b = e.target.closest('[data-vband]');
+    const pk = e.target.closest('[data-vpick]');
+    if (pk) return openPicker(pk.dataset.vpick);
     if (s) { V.sec = +s.dataset.vsec; V.band = -1; vitrine(); }
     else if (b) { V.band = V.band === +b.dataset.vband ? -1 : +b.dataset.vband; V.more = 12; vitrine(); }
     else if (e.target.closest('[data-vmore]')) { V.more += 20; vitrine(); }
@@ -2117,10 +2171,13 @@ function vitrine(){
   if (!home || !store.products.length) { top.innerHTML = ''; shelves.innerHTML = ''; return; }
   const keep = [...top.querySelectorAll('.v-row,.v-secs')].map(x => x.scrollLeft);
 
-  const tops = groups.map(([c, l]) => [c, l.find(p => p.i || isImgSrc(imgCache[p.id]))]).filter(x => x[1]).slice(0, 10);
-  const news = vNewest();
+  const myTop = vPicked('~top~'), myNew = vPicked('~new~');
+  const tops = myTop.length ? myTop.map(p => [p.n, p]) : groups.map(([c, l]) => [c, l.find(p => p.i || isImgSrc(imgCache[p.id]))]).filter(x => x[1]).slice(0, 10);
+  const news = myNew.length ? myNew : vNewest();
+  const pickBtn = (k, t) => ADM ? '<button type="button" class="v-pick" data-vpick="' + k + '">✏️ ' + t + '</button>' : '';
   if (V.slide >= news.length) V.slide = 0;
-  let h = tops.length > 2 ? '<div class="v-row">' + tops.map(([c, p]) => '<div class="v-st" data-qv="' + esc(p.id) + '">' + vPic(p) + '<span>' + esc(c) + '</span></div>').join('') + '</div>' : '';
+  let h = pickBtn('~top~', 'غيّر الصور اللي فوق') + (tops.length > 2 || myTop.length ? '<div class="v-row">' + tops.map(([c, p]) => '<div class="v-st" data-qv="' + esc(p.id) + '">' + vPic(p) + '<span>' + esc(c) + '</span></div>').join('') + '</div>' : '');
+  h += pickBtn('~new~', 'غيّر صور «وصلنا جديد»');
   if (news.length) h += '<div class="v-cover"><b>وصلنا جديد</b>' + news.map((p, k) => '<div class="v-slide' + (k === V.slide ? ' on' : '') + '" data-qv="' + esc(p.id) + '">' + vPic(p) + '<strong><bdi>' + esc(p.n) + '</bdi></strong><em>' + esc(money(p.p)) + '</em></div>').join('') + '<div class="v-dots">' + news.map((p, k) => '<i class="' + (k === V.slide ? 'on' : '') + '"></i>').join('') + '</div></div>';
   const secs = vSections();
   if (secs.length) {
@@ -2209,7 +2266,7 @@ function render(){
         </div>
       </div>
       <div class="action-area">
-        ${q ? `<div class="qty"><button type="button" data-dec="${esc(p.id)}" aria-label="إنقاص">−</button><span>${q}</span><button type="button" data-inc="${esc(p.id)}" aria-label="زيادة">＋</button></div>` : `<button type="button" class="add" data-inc="${esc(p.id)}" ${out ? 'disabled' : ''}><span>＋</span> أضف</button>`}
+        ${q ? `<div class="qty"><button type="button" data-dec="${esc(p.id)}" aria-label="إنقاص">−</button>${qtyBox(p.id, q)}<button type="button" data-inc="${esc(p.id)}" aria-label="زيادة">＋</button></div>` : `<button type="button" class="add" data-inc="${esc(p.id)}" ${out ? 'disabled' : ''}><span>＋</span> أضف</button>`}
         <button type="button" class="more-btn" data-qv="${esc(p.id)}">المزيد</button>
       </div>
     </article>`;
@@ -2313,7 +2370,7 @@ function openQuickView(id){
         <span>${esc(money(realPrice))}</span>
       </div>
     </div>
-    ${q ? `<div class="qty" style="height:38px"><button type="button" style="height:34px;font-size:16px" data-dec="${esc(p.id)}">−</button><span style="font-size:14px">${q}</span><button type="button" style="height:34px;font-size:16px" data-inc="${esc(p.id)}">＋</button></div>` : `<button type="button" class="add" style="padding:12px;font-size:14px;border-radius:11px" data-inc="${esc(p.id)}" ${out ? 'disabled' : ''}>${out ? 'غير متوفر حالياً' : '＋ أضف إلى السلة'}</button>`}
+    ${q ? `<div class="qty" style="height:38px"><button type="button" style="height:34px;font-size:16px" data-dec="${esc(p.id)}">−</button>${qtyBox(p.id, q)}<button type="button" style="height:34px;font-size:16px" data-inc="${esc(p.id)}">＋</button></div>` : `<button type="button" class="add" style="padding:12px;font-size:14px;border-radius:11px" data-inc="${esc(p.id)}" ${out ? 'disabled' : ''}>${out ? 'غير متوفر حالياً' : '＋ أضف إلى السلة'}</button>`}
   `;
   $('qvSheet').classList.add('on');
   $('closeQvBtn').onclick = () => $('qvSheet').classList.remove('on');
@@ -2381,6 +2438,29 @@ document.addEventListener('click', e => {
   }
 });
 
+/* الكمية تنكتب رقماً (طلبيات الجملة) إضافة لأزرار + و − */
+const qtyBox = (id, q) => '<input class="qn" type="text" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="اكتب الكمية" data-qty="' + esc(id) + '" value="' + q + '">';
+const qtyVal = v => Number(String(v).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776).replace(/\D/g, '')) || 0;
+document.addEventListener('focusin', e => { if (e.target.matches('[data-qty]')) e.target.select(); });
+document.addEventListener('input', e => {
+  if (!e.target.matches('[data-qty]')) return;
+  const n = qtyVal(e.target.value);
+  if (n > 0) { cart[e.target.dataset.qty] = n; saveCart(); renderCartBar(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-qty]')) e.target.blur(); });
+document.addEventListener('change', e => {
+  if (!e.target.matches('[data-qty]')) return;
+  const id = e.target.dataset.qty, n = qtyVal(e.target.value);
+  if (n > 0) cart[id] = n; else delete cart[id];
+  saveCart();
+  render();
+  renderHeroSlides();
+  goToHeroSlide(heroIdx);
+  renderCartBar();
+  renderLines();
+  if ($('qvSheet').classList.contains('on')) openQuickView(id);
+});
+
 function cartItems(){
   return Object.entries(cart)
     .map(([id, q]) => ({p: store.products.find(x => String(x.id) === id), q}))
@@ -2412,7 +2492,7 @@ function renderLines(){
       </div>
       <div class="line-actions">
         <button type="button" data-dec="${esc(x.p.id)}">−</button>
-        <span style="font-weight:900;min-width:16px;text-align:center">${x.q}</span>
+        ${qtyBox(x.p.id, x.q)}
         <button type="button" data-inc="${esc(x.p.id)}">＋</button>
       </div>
     </div>`;
@@ -3037,11 +3117,15 @@ function openAdminMenu(){
   const n = Object.entries(EDITS).filter(([k, e]) => !k.startsWith(CAT_PFX) && e && (e.n || e.img || e.d || e.c)).length;
   const el = sheet('admSheet', `<div class="panel-header"><h2>✏️ وضع التعديل</h2><button type="button" class="close-btn" data-x>✕</button></div>
     <p class="adm-note">أنت داخل باسم <b>${esc(ADM.name)}</b>. المواد المعدّلة: <b>${n}</b>.<br>افتح أي منتج ثم اضغط ✏️ لتغيير اسمه أو صورته أو وصفه أو قسمه. التعديلات تظهر للزبائن فوراً ولا تتغير عند «تحديث متجري» من التطبيق.</p>
+    <button type="button" class="adm-btn" id="admNew" style="margin-bottom:8px">⭐ صور «وصلنا جديد»</button>
+    <button type="button" class="adm-btn" id="admTop" style="margin-bottom:8px">🖼️ الصور اللي فوق</button>
     <button type="button" class="adm-btn" id="admCats" style="margin-bottom:8px">🗂️ الأقسام (تغيير الأسماء)</button>
     <button type="button" class="adm-btn" id="admPl" style="margin-bottom:8px">📱 نشرة أسعار الجوالات</button>
     <button type="button" class="adm-btn" id="admLogout" style="background:var(--danger)">تسجيل الخروج</button>`);
   el.querySelector('[data-x]').onclick = () => el.classList.remove('on');
   $('admCats').onclick = openCats;
+  $('admNew').onclick = () => openPicker('~new~');
+  $('admTop').onclick = () => openPicker('~top~');
   $('admPl').onclick = openPriceList;
   $('admLogout').onclick = () => { el.classList.remove('on'); logout(); };
 }
