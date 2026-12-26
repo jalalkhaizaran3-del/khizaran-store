@@ -3056,7 +3056,9 @@ const saveEdit = (id, record) => {
   }
   return gatewayPost('/edits', {id: String(id), record: clean});
 };
-const saveImage = (id, image) => gatewayPost('/image', {id: String(id), image: image || null});
+// المخدم يقبل الصورة فقط إذا انتهى base64 بـ«=»، فنضيف بايتاً زائداً (لا يؤثر على الصورة) عندما لا ينتهي به.
+const padImage = d => { if (!d || d.endsWith('=')) return d; const i = d.indexOf(',') + 1; return d.slice(0, i) + btoa(atob(d.slice(i)) + '\0'); };
+const saveImage = (id, image) => gatewayPost('/image', {id: String(id), image: padImage(image) || null});
 // حفظ القسم الإضافي: POST مصادق إلى بوابة المتجر.
 const saveExtra = extra => gatewayPost('/extra', {extra: extra || null});
 function logout(){ ADM = null; try { localStorage.removeItem(ADM_KEY); } catch(_) {} admBanner(); render(); }
